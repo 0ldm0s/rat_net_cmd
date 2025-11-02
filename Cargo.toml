@@ -1,0 +1,23 @@
+[package]
+name = "rat_net_cmd"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+server = ["tokio/net", "tokio/io-util"]
+client = ["tokio/net", "tokio/io-util"]
+json = ["serde_json"]
+text = []
+msgpack = ["rmp-serde", "serde"]
+full = ["server", "client", "json", "text", "msgpack"]
+
+[dependencies]
+tokio = { version = "1.0", features = ["rt"], optional = true }
+serde = { version = "1.0", features = ["derive"], optional = true }
+serde_json = { version = "1.0", optional = true }
+rmp-serde = { version = "1.1", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["full", "macros"] }
+serde = { version = "1.0", features = ["derive"] }
