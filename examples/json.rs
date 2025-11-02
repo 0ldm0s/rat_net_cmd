@@ -3,13 +3,16 @@
 //! 模拟使用JSON格式进行结构化数据管理的场景
 //! 比如配置管理、批量操作、复杂查询等
 
+#[cfg(feature = "json")]
 use rat_net_cmd::{
     Config, ConnectionMode, DataFormat, AuthMode,
     Server, Client, Command, Response
 };
 
+#[cfg(feature = "json")]
 use serde_json::{json, Value};
 
+#[cfg(feature = "json")]
 // 处理JSON格式的管理指令
 fn handle_json_management(json_cmd: &str) -> Result<Value, String> {
     let parsed: Value = serde_json::from_str(json_cmd)
@@ -96,6 +99,7 @@ fn handle_json_management(json_cmd: &str) -> Result<Value, String> {
     }
 }
 
+#[cfg(feature = "json")]
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== JSON格式管理示例 ===\n");
@@ -246,4 +250,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     server_handle.await?;
 
     Ok(())
+}
+
+#[cfg(not(feature = "json"))]
+fn main() {
+    println!("此示例需要启用'json'特性。");
+    println!("运行命令: cargo run --example json --features json");
 }
