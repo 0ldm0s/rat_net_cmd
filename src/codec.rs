@@ -31,11 +31,12 @@ impl Encoder {
     /// 将JSON字符串编码为MessagePack
     #[cfg(all(feature = "msgpack", feature = "json"))]
     pub fn encode_json(json_str: &str) -> Result<Vec<u8>> {
-        // 先解析JSON，再编码为MessagePack
-        let json_value: serde_json::Value = serde_json::from_str(json_str)
-            .map_err(|e| Error::Codec(format!("JSON解析失败: {}", e)))?;
+        // 将JSON字符串包装在MessagePackData中
+        let msg_data = MessagePackData {
+            data: json_str.to_string(),
+        };
 
-        rmp_serde::to_vec(&json_value)
+        rmp_serde::to_vec(&msg_data)
             .map_err(|e| Error::Codec(format!("MessagePack编码失败: {}", e)))
     }
 
