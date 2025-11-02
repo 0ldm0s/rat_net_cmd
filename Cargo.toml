@@ -1,6 +1,6 @@
 [package]
 name = "rat_net_cmd"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 authors = ["0ldm0s <oldmos@gmail.com>"]
 description = "一个简单高效的网络命令传输底层库，专注于提供可靠的数据传输通道，不关心具体的业务逻辑和命令执行"
@@ -21,7 +21,7 @@ auth = []
 full = ["server", "client", "json", "text", "auth"]
 
 [dependencies]
-tokio = { version = "1.0", features = ["rt", "net", "io-util"] }
+tokio = { version = "1.0", features = ["rt", "net", "io-util", "time"] }
 serde = { version = "1.0", features = ["derive"] }
 rmp-serde = "1.1"
 serde_json = { version = "1.0", optional = true }

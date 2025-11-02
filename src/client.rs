@@ -23,8 +23,16 @@ impl Client {
         let encoded_data = self.encode_command(command)?;
         stream.send(&encoded_data).await?;
 
-        // 接收响应
-        let response_data = stream.receive().await?;
+        // 接收响应（带超时机制）
+        let response_data = tokio::time::timeout(
+            tokio::time::Duration::from_secs(30), // 30秒超时
+            stream.receive()
+        ).await
+        .map_err(|_| crate::error::Error::Io(std::io::Error::new(
+            std::io::ErrorKind::TimedOut,
+            "等待响应超时"
+        )))??;
+
         self.decode_response(&response_data)
     }
 
@@ -58,6 +66,12 @@ impl Client {
     /// 解码响应
     fn decode_response(&self, data: &[u8]) -> Result<Response> {
         let command = crate::codec::Decoder::decode_command_with_auth(data, None)?;
+
+        // 检查是否是错误响应
+        if command.data.starts_with("AUTH_ERROR: ") {
+            return Err(crate::error::Error::AuthFailed(command.data));
+        }
+
         Ok(Response::new(command.data))
     }
 }

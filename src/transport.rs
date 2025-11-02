@@ -4,13 +4,13 @@
 
 use crate::{error::Result, config::ConnectionMode};
 
-/// 传输层抽象
-pub struct Transport;
+/// 传输层抽象（内部使用）
+pub(crate) struct Transport;
 
 impl Transport {
     /// 创建监听器
     #[cfg(feature = "server")]
-    pub async fn create_listener(mode: &ConnectionMode) -> Result<Listener> {
+    pub(crate) async fn create_listener(mode: &ConnectionMode) -> Result<Listener> {
         match mode {
             ConnectionMode::Port { host, port } => {
                 let addr = format!("{}:{}", host, port);
@@ -27,7 +27,7 @@ impl Transport {
 
     /// 创建连接
     #[cfg(feature = "client")]
-    pub async fn create_connection(mode: &ConnectionMode) -> Result<Connection> {
+    pub(crate) async fn create_connection(mode: &ConnectionMode) -> Result<Connection> {
         match mode {
             ConnectionMode::Port { host, port } => {
                 let addr = format!("{}:{}", host, port);
@@ -43,51 +43,36 @@ impl Transport {
     }
 }
 
-/// 监听器
+/// 监听器（内部使用）
 #[cfg(feature = "server")]
-pub enum Listener {
+pub(crate) enum Listener {
     Tcp(tokio::net::TcpListener),
 }
 
-#[cfg(feature = "server")]
-impl Listener {
-    /// 接受连接
-    pub async fn accept(&mut self) -> Result<Stream> {
-        match self {
-            Listener::Tcp(listener) => {
-                let (stream, _addr) = listener.accept()
-                    .await
-                    .map_err(|e| crate::error::Error::Io(e))?;
-                Ok(Stream::Tcp(stream))
-            }
-        }
-    }
-}
-
-/// 连接
+/// 连接（内部使用）
 #[cfg(feature = "client")]
-pub enum Connection {
+pub(crate) enum Connection {
     Tcp(tokio::net::TcpStream),
 }
 
 #[cfg(feature = "client")]
 impl Connection {
     /// 转换为流
-    pub fn into_stream(self) -> Stream {
+    pub(crate) fn into_stream(self) -> Stream {
         match self {
             Connection::Tcp(stream) => Stream::Tcp(stream),
         }
     }
 }
 
-/// 网络流
-pub enum Stream {
+/// 网络流（内部使用）
+pub(crate) enum Stream {
     Tcp(tokio::net::TcpStream),
 }
 
 impl Stream {
     /// 发送数据
-    pub async fn send(&mut self, data: &[u8]) -> Result<()> {
+    pub(crate) async fn send(&mut self, data: &[u8]) -> Result<()> {
         match self {
             Stream::Tcp(stream) => {
                 use tokio::io::AsyncWriteExt;
@@ -101,7 +86,7 @@ impl Stream {
     }
 
     /// 接收数据
-    pub async fn receive(&mut self) -> Result<Vec<u8>> {
+    pub(crate) async fn receive(&mut self) -> Result<Vec<u8>> {
         match self {
             Stream::Tcp(stream) => {
                 use tokio::io::AsyncReadExt;
