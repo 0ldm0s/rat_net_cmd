@@ -2,6 +2,14 @@
 name = "rat_net_cmd"
 version = "0.1.0"
 edition = "2024"
+authors = ["0ldm0s <oldmos@gmail.com>"]
+description = "一个简单高效的网络命令传输底层库，专注于提供可靠的数据传输通道，不关心具体的业务逻辑和命令执行"
+license = "LGPL-3.0"
+repository = "https://github.com/0ldm0s/rat_net_cmd"
+homepage = "https://github.com/0ldm0s/rat_net_cmd"
+documentation = "https://docs.rs/rat_net_cmd"
+keywords = ["network", "command", "async", "tcp", "messagepack"]
+categories = ["network-programming", "asynchronous"]
 
 [features]
 default = []
