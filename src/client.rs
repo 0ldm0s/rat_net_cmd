@@ -1,6 +1,6 @@
 //! 客户端模块
 
-use crate::{config::Config, error::Result, transport::{Transport, Connection, Stream}, types::{Command, Response}};
+use crate::{config::{Config, AuthMode}, error::Result, transport::{Transport, Connection, Stream}, types::{Command, Response}};
 
 /// 客户端
 pub struct Client {
@@ -30,13 +30,21 @@ impl Client {
 
     /// 编码命令
     fn encode_command(&self, command: &Command) -> Result<Vec<u8>> {
+        let token = match &self.config.auth {
+            AuthMode::None => None,
+            AuthMode::Fixed(token) => Some(token.as_str()),
+            AuthMode::AutoGenerate => {
+                return Err(crate::error::Error::Config("客户端不能使用自动生成token模式，请使用固定token".to_string()));
+            }
+        };
+
         #[cfg(feature = "msgpack")]
         {
             match self.config.format {
                 crate::config::DataFormat::Json => {
                     #[cfg(feature = "json")]
                     {
-                        crate::codec::Encoder::encode_json(&command.data)
+                        crate::codec::Encoder::encode_json_with_auth(&command.data, token)
                     }
                     #[cfg(not(feature = "json"))]
                     {
@@ -44,7 +52,7 @@ impl Client {
                     }
                 }
                 crate::config::DataFormat::Text => {
-                    crate::codec::Encoder::encode_text(&command.data)
+                    crate::codec::Encoder::encode_text_with_auth(&command.data, token)
                 }
             }
         }
@@ -59,7 +67,7 @@ impl Client {
     fn decode_response(&self, data: &[u8]) -> Result<Response> {
         #[cfg(feature = "msgpack")]
         {
-            let command = crate::codec::Decoder::decode_command(data)?;
+            let command = crate::codec::Decoder::decode_command_with_auth(data, None)?;
             Ok(Response::new(command.data))
         }
 

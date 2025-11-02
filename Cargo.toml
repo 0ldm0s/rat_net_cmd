@@ -10,7 +10,8 @@ client = ["tokio/net", "tokio/io-util"]
 json = ["serde_json"]
 text = []
 msgpack = ["rmp-serde", "serde"]
-full = ["server", "client", "json", "text", "msgpack"]
+auth = []
+full = ["server", "client", "json", "text", "msgpack", "auth"]
 
 [dependencies]
 tokio = { version = "1.0", features = ["rt"], optional = true }

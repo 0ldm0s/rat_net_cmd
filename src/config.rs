@@ -20,6 +20,17 @@ pub enum DataFormat {
     Text,
 }
 
+/// 鉴权模式
+#[derive(Debug, Clone)]
+pub enum AuthMode {
+    /// 无鉴权
+    None,
+    /// 固定token
+    Fixed(String),
+    /// 自动生成token
+    AutoGenerate,
+}
+
 /// 配置结构
 #[derive(Debug, Clone)]
 pub struct Config {
@@ -27,12 +38,23 @@ pub struct Config {
     pub mode: ConnectionMode,
     /// 数据格式
     pub format: DataFormat,
+    /// 鉴权模式
+    pub auth: AuthMode,
 }
 
 impl Config {
     /// 创建新的配置
     pub fn new(mode: ConnectionMode, format: DataFormat) -> Self {
-        Self { mode, format }
+        Self {
+            mode,
+            format,
+            auth: AuthMode::None
+        }
+    }
+
+    /// 创建带鉴权的配置
+    pub fn with_auth(mode: ConnectionMode, format: DataFormat, auth: AuthMode) -> Self {
+        Self { mode, format, auth }
     }
 
     /// 验证配置

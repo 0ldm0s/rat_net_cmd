@@ -1,11 +1,12 @@
 //! 服务器端模块
 
-use crate::{config::Config, error::Result, transport::{Transport, Listener, Stream}, types::Command};
+use crate::{config::{Config, AuthMode}, error::Result, transport::{Transport, Listener, Stream}, types::Command};
 
 /// 服务器
 pub struct Server {
     config: Config,
     listener: Option<Listener>,
+    token: Option<String>,
 }
 
 impl Server {
@@ -15,7 +16,48 @@ impl Server {
         Ok(Self {
             config,
             listener: None,
+            token: None,
         })
+    }
+
+    /// 构建服务器（处理自动生成token）
+    pub async fn build(&mut self) -> Result<String> {
+        match &self.config.auth {
+            AuthMode::None => {
+                self.token = None;
+                Ok(String::new())
+            }
+            AuthMode::Fixed(token) => {
+                self.token = Some(token.clone());
+                Ok(token.clone())
+            }
+            AuthMode::AutoGenerate => {
+                let generated_token = Self::generate_token();
+                self.token = Some(generated_token.clone());
+                Ok(generated_token)
+            }
+        }
+    }
+
+    /// 获取当前token
+    pub fn get_token(&self) -> Option<&String> {
+        self.token.as_ref()
+    }
+
+    /// 生成随机token
+    fn generate_token() -> String {
+        use std::collections::hash_map::DefaultHasher;
+        use std::hash::{Hash, Hasher};
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        let mut hasher = DefaultHasher::new();
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+            .hash(&mut hasher);
+
+        format!("token_{:x}", hasher.finish())
     }
 
     /// 开始监听
@@ -31,7 +73,7 @@ impl Server {
             .ok_or_else(|| crate::error::Error::Config("服务器未启动监听".to_string()))?;
 
         let stream = listener.accept().await?;
-        Ok(ClientConnection::new(stream, self.config.format.clone()))
+        Ok(ClientConnection::new(stream, self.config.format.clone(), self.token.as_deref()))
     }
 }
 
@@ -39,11 +81,16 @@ impl Server {
 pub struct ClientConnection {
     stream: Stream,
     format: crate::config::DataFormat,
+    expected_token: Option<String>,
 }
 
 impl ClientConnection {
-    fn new(stream: Stream, format: crate::config::DataFormat) -> Self {
-        Self { stream, format }
+    fn new(stream: Stream, format: crate::config::DataFormat, expected_token: Option<&str>) -> Self {
+        Self {
+            stream,
+            format,
+            expected_token: expected_token.map(|t| t.to_string()),
+        }
     }
 
     /// 接收命令
@@ -52,7 +99,7 @@ impl ClientConnection {
 
         #[cfg(feature = "msgpack")]
         {
-            crate::codec::Decoder::decode_command(&data)
+            crate::codec::Decoder::decode_command_with_auth(&data, self.expected_token.as_deref())
         }
 
         #[cfg(not(feature = "msgpack"))]
@@ -74,7 +121,7 @@ impl ClientConnection {
                 crate::config::DataFormat::Json => {
                     #[cfg(feature = "json")]
                     {
-                        crate::codec::Encoder::encode_json(&response.data)
+                        crate::codec::Encoder::encode_json_with_auth(&response.data, None)
                     }
                     #[cfg(not(feature = "json"))]
                     {
@@ -82,7 +129,7 @@ impl ClientConnection {
                     }
                 }
                 crate::config::DataFormat::Text => {
-                    crate::codec::Encoder::encode_text(&response.data)
+                    crate::codec::Encoder::encode_text_with_auth(&response.data, None)
                 }
             }
         }

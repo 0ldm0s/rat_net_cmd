@@ -15,6 +15,12 @@ pub enum Error {
     Codec(String),
     /// IO错误
     Io(std::io::Error),
+    /// 鉴权失败
+    AuthFailed(String),
+    /// 缺少token
+    MissingToken,
+    /// 服务器未启动
+    ServerNotStarted,
 }
 
 impl fmt::Display for Error {
@@ -25,6 +31,9 @@ impl fmt::Display for Error {
             Error::ConnectionFailed(msg) => write!(f, "连接失败: {}", msg),
             Error::Codec(msg) => write!(f, "编解码错误: {}", msg),
             Error::Io(err) => write!(f, "IO错误: {}", err),
+            Error::AuthFailed(msg) => write!(f, "鉴权失败: {}", msg),
+            Error::MissingToken => write!(f, "缺少鉴权token"),
+            Error::ServerNotStarted => write!(f, "服务器未启动"),
         }
     }
 }

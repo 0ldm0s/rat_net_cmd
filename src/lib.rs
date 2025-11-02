@@ -17,7 +17,7 @@ pub mod types;
 
 // 重新导出主要的公共API
 pub use error::{Error, Result};
-pub use config::{Config, ConnectionMode, DataFormat};
+pub use config::{Config, ConnectionMode, DataFormat, AuthMode};
 pub use types::{Command, Response};
 
 #[cfg(feature = "server")]
