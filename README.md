@@ -16,17 +16,17 @@
 
 ```toml
 [dependencies]
-rat-net-cmd = { version = "0.1.0", features = ["full"] }
+rat-net-cmd = { version = "0.1.1", features = ["full"] }
 ```
 
 或者按需选择特性：
 
 ```toml
 # 仅需要服务器端功能
-rat_net_cmd = { version = "0.1.0", features = ["server", "json", "msgpack"] }
+rat_net_cmd = { version = "0.1.1", features = ["server", "json", "msgpack"] }
 
 # 仅需要客户端功能
-rat_net_cmd = { version = "0.1.0", features = ["client", "text", "msgpack"] }
+rat_net_cmd = { version = "0.1.1", features = ["client", "text", "msgpack"] }
 ```
 
 ### 基本用法
@@ -109,12 +109,14 @@ println!("JSON响应: {}", response.data);
 
 | 特性 | 描述 | 默认 |
 |------|------|------|
-| `server` | 服务器端功能 | ❌ |
-| `client` | 客户端功能 | ❌ |
+| `server` | 服务器端功能 | ✅ |
+| `client` | 客户端功能 | ✅ |
 | `json` | JSON格式支持 | ❌ |
-| `text` | 纯文本格式支持 | ❌ |
-| `msgpack` | MessagePack内部传输 | ❌ |
+| `text` | 纯文本格式支持 | ✅ |
+| `auth` | 鉴权功能支持 | ✅ |
 | `full` | 包含所有功能 | ❌ |
+
+**注意：** MessagePack是库的内部传输格式，始终启用，不是可选特性。
 
 ## 数据流程
 
@@ -147,6 +149,11 @@ src/
 
 ## 版本历史
 
+### v0.1.1
+- 修复测试问题
+- 统一版本信息和许可证
+- 完善文档和示例
+
 ### v0.1.0
 - 初始版本
 - 基础网络传输功能
@@ -157,7 +164,7 @@ src/
 
 ## 许可证
 
-MIT OR Apache-2.0
+LGPL-3.0
 
 ## 贡献
 

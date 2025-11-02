@@ -3,6 +3,7 @@
 # Claude配置目录
 .claude/
 
-# 忽略所有md文件，除了README
+# 忽略根目录的md文件，除了README
 *.md
 !README*.md
+!docs/*.md
