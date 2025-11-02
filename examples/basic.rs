@@ -13,12 +13,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // 创建配置
     let server_config = Config::new(
-        ConnectionMode::Port(8080),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8080
+        },
         DataFormat::Text
     );
 
     let client_config = Config::new(
-        ConnectionMode::Port(8080),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8080
+        },
         DataFormat::Text
     );
 

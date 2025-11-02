@@ -5,8 +5,8 @@ use crate::error::Result;
 /// 连接模式
 #[derive(Debug, Clone)]
 pub enum ConnectionMode {
-    /// TCP端口监听
-    Port(u16),
+    /// TCP端口连接
+    Port { host: String, port: u16 },
     /// Linux文件描述符
     FD(String),
 }
@@ -60,7 +60,10 @@ impl Config {
     /// 验证配置
     pub fn validate(&self) -> Result<()> {
         match &self.mode {
-            ConnectionMode::Port(port) => {
+            ConnectionMode::Port { host, port } => {
+                if host.is_empty() {
+                    return Err(crate::error::Error::Config("主机地址不能为空".to_string()));
+                }
                 if *port == 0 {
                     return Err(crate::error::Error::Config("端口号不能为0".to_string()));
                 }

@@ -38,42 +38,26 @@ impl Client {
             }
         };
 
-        #[cfg(feature = "msgpack")]
-        {
-            match self.config.format {
-                crate::config::DataFormat::Json => {
-                    #[cfg(feature = "json")]
-                    {
-                        crate::codec::Encoder::encode_json_with_auth(&command.data, token)
-                    }
-                    #[cfg(not(feature = "json"))]
-                    {
-                        Err(crate::error::Error::Config("JSON功能未启用".to_string()))
-                    }
+        match self.config.format {
+            crate::config::DataFormat::Json => {
+                #[cfg(feature = "json")]
+                {
+                    crate::codec::Encoder::encode_json_with_auth(&command.data, token)
                 }
-                crate::config::DataFormat::Text => {
-                    crate::codec::Encoder::encode_text_with_auth(&command.data, token)
+                #[cfg(not(feature = "json"))]
+                {
+                    Err(crate::error::Error::Config("JSON功能未启用".to_string()))
                 }
             }
-        }
-
-        #[cfg(not(feature = "msgpack"))]
-        {
-            Err(crate::error::Error::Config("MessagePack功能未启用".to_string()))
+            crate::config::DataFormat::Text => {
+                crate::codec::Encoder::encode_text_with_auth(&command.data, token)
+            }
         }
     }
 
     /// 解码响应
     fn decode_response(&self, data: &[u8]) -> Result<Response> {
-        #[cfg(feature = "msgpack")]
-        {
-            let command = crate::codec::Decoder::decode_command_with_auth(data, None)?;
-            Ok(Response::new(command.data))
-        }
-
-        #[cfg(not(feature = "msgpack"))]
-        {
-            Err(crate::error::Error::Config("MessagePack功能未启用".to_string()))
-        }
+        let command = crate::codec::Decoder::decode_command_with_auth(data, None)?;
+        Ok(Response::new(command.data))
     }
 }

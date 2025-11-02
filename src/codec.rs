@@ -3,17 +3,13 @@
 //! 负责在用户格式（JSON/Text）和内部传输格式（MessagePack）之间转换
 
 use crate::{error::Result, types::Command, error::Error};
-
-#[cfg(feature = "msgpack")]
 use serde::{Serialize, Deserialize};
 
-#[cfg(feature = "msgpack")]
 #[derive(Debug, Serialize, Deserialize)]
 struct MessagePackData {
     data: String,
 }
 
-#[cfg(feature = "msgpack")]
 #[derive(Debug, Serialize, Deserialize)]
 struct AuthenticatedData {
     token: Option<String>,
@@ -25,8 +21,7 @@ pub struct Encoder;
 
 impl Encoder {
     /// 将命令编码为MessagePack字节数据（带鉴权）
-    #[cfg(feature = "msgpack")]
-    pub fn encode_command_with_auth(command: &Command, token: Option<&str>) -> Result<Vec<u8>> {
+        pub fn encode_command_with_auth(command: &Command, token: Option<&str>) -> Result<Vec<u8>> {
         let auth_data = AuthenticatedData {
             token: token.map(|t| t.to_string()),
             data: command.data.clone(),
@@ -37,13 +32,12 @@ impl Encoder {
     }
 
     /// 将命令编码为MessagePack字节数据（无鉴权，向后兼容）
-    #[cfg(feature = "msgpack")]
-    pub fn encode_command(command: &Command) -> Result<Vec<u8>> {
+        pub fn encode_command(command: &Command) -> Result<Vec<u8>> {
         Self::encode_command_with_auth(command, None)
     }
 
     /// 将JSON字符串编码为MessagePack（带鉴权）
-    #[cfg(all(feature = "msgpack", feature = "json"))]
+    #[cfg(feature = "json")]
     pub fn encode_json_with_auth(json_str: &str, token: Option<&str>) -> Result<Vec<u8>> {
         let auth_data = AuthenticatedData {
             token: token.map(|t| t.to_string()),
@@ -55,14 +49,13 @@ impl Encoder {
     }
 
     /// 将JSON字符串编码为MessagePack（无鉴权，向后兼容）
-    #[cfg(all(feature = "msgpack", feature = "json"))]
+    #[cfg(feature = "json")]
     pub fn encode_json(json_str: &str) -> Result<Vec<u8>> {
         Self::encode_json_with_auth(json_str, None)
     }
 
     /// 将文本编码为MessagePack（带鉴权）
-    #[cfg(feature = "msgpack")]
-    pub fn encode_text_with_auth(text: &str, token: Option<&str>) -> Result<Vec<u8>> {
+        pub fn encode_text_with_auth(text: &str, token: Option<&str>) -> Result<Vec<u8>> {
         let auth_data = AuthenticatedData {
             token: token.map(|t| t.to_string()),
             data: text.to_string(),
@@ -73,8 +66,7 @@ impl Encoder {
     }
 
     /// 将文本编码为MessagePack（无鉴权，向后兼容）
-    #[cfg(feature = "msgpack")]
-    pub fn encode_text(text: &str) -> Result<Vec<u8>> {
+        pub fn encode_text(text: &str) -> Result<Vec<u8>> {
         Self::encode_text_with_auth(text, None)
     }
 }
@@ -84,8 +76,7 @@ pub struct Decoder;
 
 impl Decoder {
     /// 验证并解码命令（带鉴权验证）
-    #[cfg(feature = "msgpack")]
-    pub fn decode_command_with_auth(data: &[u8], expected_token: Option<&str>) -> Result<Command> {
+        pub fn decode_command_with_auth(data: &[u8], expected_token: Option<&str>) -> Result<Command> {
         // 先尝试解析为新的认证格式
         if let Ok(auth_data) = rmp_serde::from_slice::<AuthenticatedData>(data) {
             // 验证token
@@ -118,13 +109,12 @@ impl Decoder {
     }
 
     /// 将MessagePack字节数据解码为命令（无鉴权验证，向后兼容）
-    #[cfg(feature = "msgpack")]
-    pub fn decode_command(data: &[u8]) -> Result<Command> {
+        pub fn decode_command(data: &[u8]) -> Result<Command> {
         Self::decode_command_with_auth(data, None)
     }
 
     /// 验证并解码为JSON字符串（带鉴权验证）
-    #[cfg(all(feature = "msgpack", feature = "json"))]
+    #[cfg(feature = "json")]
     pub fn decode_to_json_with_auth(data: &[u8], expected_token: Option<&str>) -> Result<String> {
         // 先尝试解析为新的认证格式
         if let Ok(auth_data) = rmp_serde::from_slice::<AuthenticatedData>(data) {
@@ -159,14 +149,13 @@ impl Decoder {
     }
 
     /// 将MessagePack解码为JSON字符串（无鉴权验证，向后兼容）
-    #[cfg(all(feature = "msgpack", feature = "json"))]
+    #[cfg(feature = "json")]
     pub fn decode_to_json(data: &[u8]) -> Result<String> {
         Self::decode_to_json_with_auth(data, None)
     }
 
     /// 验证并解码为文本（带鉴权验证）
-    #[cfg(feature = "msgpack")]
-    pub fn decode_to_text_with_auth(data: &[u8], expected_token: Option<&str>) -> Result<String> {
+        pub fn decode_to_text_with_auth(data: &[u8], expected_token: Option<&str>) -> Result<String> {
         // 先尝试解析为新的认证格式
         if let Ok(auth_data) = rmp_serde::from_slice::<AuthenticatedData>(data) {
             // 验证token
@@ -199,8 +188,7 @@ impl Decoder {
     }
 
     /// 将MessagePack解码为文本（无鉴权验证，向后兼容）
-    #[cfg(feature = "msgpack")]
-    pub fn decode_to_text(data: &[u8]) -> Result<String> {
+        pub fn decode_to_text(data: &[u8]) -> Result<String> {
         Self::decode_to_text_with_auth(data, None)
     }
 }

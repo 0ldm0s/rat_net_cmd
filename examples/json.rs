@@ -13,12 +13,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // 创建JSON格式的配置
     let server_config = Config::new(
-        ConnectionMode::Port(8081),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8081
+        },
         DataFormat::Json
     );
 
     let client_config = Config::new(
-        ConnectionMode::Port(8081),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8081
+        },
         DataFormat::Json
     );
 

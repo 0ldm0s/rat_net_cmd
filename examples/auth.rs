@@ -39,14 +39,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 async fn test_no_auth() -> Result<(), Box<dyn std::error::Error>> {
     // 服务器配置：无鉴权
     let server_config = Config::with_auth(
-        ConnectionMode::Port(8082),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8082
+        },
         DataFormat::Text,
         AuthMode::None
     );
 
     // 客户端配置：无鉴权
     let client_config = Config::with_auth(
-        ConnectionMode::Port(8082),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8082
+        },
         DataFormat::Text,
         AuthMode::None
     );
@@ -88,14 +94,20 @@ async fn test_fixed_token() -> Result<(), Box<dyn std::error::Error>> {
 
     // 服务器配置：固定token
     let server_config = Config::with_auth(
-        ConnectionMode::Port(8083),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8083
+        },
         DataFormat::Text,
         AuthMode::Fixed(fixed_token.to_string())
     );
 
     // 客户端配置：固定token
     let client_config = Config::with_auth(
-        ConnectionMode::Port(8083),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8083
+        },
         DataFormat::Text,
         AuthMode::Fixed(fixed_token.to_string())
     );
@@ -135,7 +147,10 @@ async fn test_fixed_token() -> Result<(), Box<dyn std::error::Error>> {
 async fn test_auto_generate_token() -> Result<(), Box<dyn std::error::Error>> {
     // 服务器配置：自动生成token
     let server_config = Config::with_auth(
-        ConnectionMode::Port(8084),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8084
+        },
         DataFormat::Text,
         AuthMode::AutoGenerate
     );
@@ -151,7 +166,10 @@ async fn test_auto_generate_token() -> Result<(), Box<dyn std::error::Error>> {
 
     // 客户端配置：使用生成的token
     let client_config = Config::with_auth(
-        ConnectionMode::Port(8084),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8084
+        },
         DataFormat::Text,
         AuthMode::Fixed(generated_token)
     );
@@ -187,14 +205,20 @@ async fn test_auth_failure() -> Result<(), Box<dyn std::error::Error>> {
 
     // 服务器配置：固定token
     let server_config = Config::with_auth(
-        ConnectionMode::Port(8085),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8085
+        },
         DataFormat::Text,
         AuthMode::Fixed(server_token.to_string())
     );
 
     // 客户端配置：错误的token
     let client_config = Config::with_auth(
-        ConnectionMode::Port(8085),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8085
+        },
         DataFormat::Text,
         AuthMode::Fixed("wrong_token".to_string())
     );

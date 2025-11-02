@@ -97,15 +97,7 @@ impl ClientConnection {
     pub async fn receive_command(&mut self) -> Result<Command> {
         let data = self.stream.receive().await?;
 
-        #[cfg(feature = "msgpack")]
-        {
-            crate::codec::Decoder::decode_command_with_auth(&data, self.expected_token.as_deref())
-        }
-
-        #[cfg(not(feature = "msgpack"))]
-        {
-            Err(crate::error::Error::Config("MessagePack功能未启用".to_string()))
-        }
+        crate::codec::Decoder::decode_command_with_auth(&data, self.expected_token.as_deref())
     }
 
     /// 发送响应
@@ -115,28 +107,20 @@ impl ClientConnection {
     }
 
     fn encode_response(&self, response: &crate::types::Response) -> Result<Vec<u8>> {
-        #[cfg(feature = "msgpack")]
-        {
-            match self.format {
-                crate::config::DataFormat::Json => {
-                    #[cfg(feature = "json")]
-                    {
-                        crate::codec::Encoder::encode_json_with_auth(&response.data, None)
-                    }
-                    #[cfg(not(feature = "json"))]
-                    {
-                        Err(crate::error::Error::Config("JSON功能未启用".to_string()))
-                    }
+        match self.format {
+            crate::config::DataFormat::Json => {
+                #[cfg(feature = "json")]
+                {
+                    crate::codec::Encoder::encode_json_with_auth(&response.data, None)
                 }
-                crate::config::DataFormat::Text => {
-                    crate::codec::Encoder::encode_text_with_auth(&response.data, None)
+                #[cfg(not(feature = "json"))]
+                {
+                    Err(crate::error::Error::Config("JSON功能未启用".to_string()))
                 }
             }
-        }
-
-        #[cfg(not(feature = "msgpack"))]
-        {
-            Err(crate::error::Error::Config("MessagePack功能未启用".to_string()))
+            crate::config::DataFormat::Text => {
+                crate::codec::Encoder::encode_text_with_auth(&response.data, None)
+            }
         }
     }
 }

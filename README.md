@@ -23,10 +23,10 @@ rat-net-cmd = { version = "0.1.0", features = ["full"] }
 
 ```toml
 # 仅需要服务器端功能
-rat-net-cmd = { version = "0.1.0", features = ["server", "json", "msgpack"] }
+rat_net_cmd = { version = "0.1.0", features = ["server", "json", "msgpack"] }
 
 # 仅需要客户端功能
-rat-net-cmd = { version = "0.1.0", features = ["client", "text", "msgpack"] }
+rat_net_cmd = { version = "0.1.0", features = ["client", "text", "msgpack"] }
 ```
 
 ### 基本用法
@@ -40,7 +40,10 @@ use rat_net_cmd::{Config, ConnectionMode, DataFormat, Server, Response};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // 创建配置
     let config = Config::new(
-        ConnectionMode::Port(8080),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8080
+        },
         DataFormat::Text  // 或 DataFormat::Json
     );
 
@@ -72,7 +75,10 @@ use rat_net_cmd::{Config, ConnectionMode, DataFormat, Client, Command};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // 创建配置
     let config = Config::new(
-        ConnectionMode::Port(8080),
+        ConnectionMode::Port {
+            host: "127.0.0.1".to_string(),
+            port: 8080
+        },
         DataFormat::Text  // 或 DataFormat::Json
     );
 
